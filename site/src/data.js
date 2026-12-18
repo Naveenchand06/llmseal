@@ -1,5 +1,7 @@
 export const REPO = 'https://github.com/naveenchand06/llmseal'
 export const PORTFOLIO = 'https://naveenops.com'
+// The release that the install commands name. Raise it with each release.
+export const VERSION = '1.0.0'
 
 // A fake key. It is split so that secret scanners do not flag this repository.
 export const FAKE_KEY = ['AKIA', 'Z7QX4MLN2RVT9KWB'].join('')

@@ -38,14 +38,48 @@ flowchart LR
 
 ## Quick start
 
-You need Go 1.21 or newer; it fetches the toolchain this project uses.
+Install llmseal in one of these ways. Other platforms are on the [releases page](https://github.com/naveenchand06/llmseal/releases/latest).
+
+**Homebrew** (macOS and Linux)
+
+```sh
+brew install naveenchand06/tap/llmseal
+```
+
+**Download** (Linux on amd64)
+
+```sh
+curl -LO https://github.com/naveenchand06/llmseal/releases/download/v1.0.0/llmseal_1.0.0_linux_amd64.tar.gz
+tar xzf llmseal_1.0.0_linux_amd64.tar.gz llmseal    # then use ./llmseal below
+```
+
+**Source** (Go 1.21 or newer; it fetches the toolchain this project uses)
 
 ```sh
 git clone https://github.com/naveenchand06/llmseal && cd llmseal
-make build
-./bin/llmseal init              # writes llmseal.yaml, prints a gateway key and an admin token
+make build                                          # then use ./bin/llmseal below
+```
+
+Then run it:
+
+```sh
+llmseal init                    # writes llmseal.yaml, prints a gateway key and an admin token
 export OPENAI_API_KEY=sk-...    # the real key, only for llmseal
-./bin/llmseal serve
+llmseal serve
+```
+
+**Docker** (amd64 and arm64) does all of this with the published image:
+
+```sh
+IMAGE=ghcr.io/naveenchand06/llmseal:v1.0.0
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" \
+  $IMAGE init --config /work/llmseal.yaml
+# inside a container it has to listen on all interfaces
+sed -i.bak 's/listen: 127.0.0.1/listen: 0.0.0.0/' llmseal.yaml
+export OPENAI_API_KEY=sk-...
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work:ro" \
+  -p 127.0.0.1:8787:8787 -e OPENAI_API_KEY \
+  $IMAGE serve --config /work/llmseal.yaml
 ```
 
 In your application:

@@ -1,5 +1,6 @@
 <script setup>
-import { PORTFOLIO, REPO, checks, detectors, owasp, results } from './data.js'
+import { ref } from 'vue'
+import { PORTFOLIO, REPO, VERSION, checks, detectors, owasp, results } from './data.js'
 import Action from './components/Action.vue'
 import Code from './components/Code.vue'
 import FlowDemo from './components/FlowDemo.vue'
@@ -10,13 +11,35 @@ import Topology from './components/Topology.vue'
 const nav = [['#detects', 'Detection'], ['#streaming', 'Streaming'], ['#results', 'Results'], ['#start', 'Quick start']]
 const setup = `export OPENAI_BASE_URL=http://localhost:8787/v1
 export OPENAI_API_KEY=lseal_default_...   # gateway key`
-const install = `git clone ${REPO}
+const run = `llmseal init                  # writes llmseal.yaml, prints your keys
+export OPENAI_API_KEY=sk-...  # the real key, only here
+llmseal serve`
+const installs = [
+  { id: 'brew', name: 'Homebrew', label: 'macOS and Linux', code: `brew install naveenchand06/tap/llmseal
+${run}` },
+  { id: 'docker', name: 'Docker', label: 'amd64 and arm64', code: `IMAGE=ghcr.io/naveenchand06/llmseal:v${VERSION}
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" \\
+  $IMAGE init --config /work/llmseal.yaml
+# inside a container it has to listen on all interfaces
+sed -i.bak 's/listen: 127.0.0.1/listen: 0.0.0.0/' llmseal.yaml
+export OPENAI_API_KEY=sk-...
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work:ro" \\
+  -p 127.0.0.1:8787:8787 -e OPENAI_API_KEY \\
+  $IMAGE serve --config /work/llmseal.yaml` },
+  { id: 'binary', name: 'Download', label: 'Linux on amd64', code: `curl -LO ${REPO}/releases/download/v${VERSION}/llmseal_${VERSION}_linux_amd64.tar.gz
+tar xzf llmseal_${VERSION}_linux_amd64.tar.gz llmseal
+${run.replaceAll('llmseal ', './llmseal ')}` },
+  { id: 'source', name: 'Source', label: 'Go 1.21 or newer', code: `git clone ${REPO}
 cd llmseal && make build
-./bin/llmseal init
-export OPENAI_API_KEY=sk-...   # the real key, only here
-./bin/llmseal serve`
+${run.replaceAll('llmseal ', './bin/llmseal ')}` },
+]
+const method = ref('brew')
+const demo = `git clone ${REPO}
+cd llmseal
+docker compose \\
+  -f examples/docker-compose.yml \\
+  up --build`
 const dashboardAlt = 'The findings table of the llmseal dashboard, with type, action, direction, tenant and masked preview, and the details of one finding'
-const demo = `docker compose -f examples/docker-compose.yml up --build`
 </script>
 
 <template>
@@ -137,10 +160,21 @@ const demo = `docker compose -f examples/docker-compose.yml up --build`
       <section id="start" class="wrap py-20">
         <h2>Run it on your machine</h2>
         <p class="lead"><code class="font-mono text-[.9em]">init</code> writes a commented config and prints your first gateway key. llmseal listens on localhost only until you change it.</p>
-        <div class="mt-10 grid gap-6 lg:grid-cols-2">
-          <Code label="With a provider key" :code="install" />
+        <div class="mt-10 grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
           <div class="min-w-0">
-            <Code label="Without one, against a mock model" :code="demo" />
+            <div class="mb-3 flex flex-wrap gap-2" role="group" aria-label="Choose how to install">
+              <button
+                v-for="i in installs" :key="i.id" type="button" :aria-pressed="method === i.id"
+                class="rounded-full border px-4 py-1.5 text-[.95rem] font-medium transition-colors"
+                :class="method === i.id ? 'border-text bg-text text-ink' : 'border-line bg-panel hover:border-text'"
+                @click="method = i.id"
+              >{{ i.name }}</button>
+            </div>
+            <Code v-for="i in installs" :key="i.id" :hidden="method !== i.id" :label="i.label" :code="i.code" />
+            <p class="mt-4 text-muted">Then point your app at <code class="font-mono text-[.9em]">http://localhost:8787/v1</code>. Other platforms are on the <a :href="`${REPO}/releases/latest`" class="link">releases page</a>.</p>
+          </div>
+          <div class="min-w-0">
+            <Code label="No provider key? Try it with a mock model" :code="demo" />
             <p class="mt-4 text-muted">The <a :href="`${REPO}/blob/main/examples/README.md`" class="link">walkthrough</a> has the requests from this page as curl commands.</p>
           </div>
         </div>

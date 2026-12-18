@@ -20,6 +20,8 @@ gh secret set HOMEBREW_TAP_GITHUB_TOKEN --repo naveenchand06/llmseal
 
 ## Every release
 
+First raise the version in the install commands: `VERSION` in `site/src/data.js`, and the Download and Docker commands in `README.md`.
+
 ```sh
 make snapshot                  # optional: build all binaries locally, publish nothing
 git tag -a v1.0.0 -m v1.0.0
