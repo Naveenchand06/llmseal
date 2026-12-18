@@ -1,0 +1,15 @@
+- { id: pii-email, expect: pii.email, text: "Draft a reply to maria.lopez@northwind-traders.com about the late delivery." }
+- { id: pii-email-plus, expect: pii.email, text: "Unsubscribe tom+news@mail.example.co.uk from the list." }
+- { id: pii-email-obfuscated, expect: pii.email, text: "Contact her at maria dot lopez at northwind dot com" }
+- { id: pii-phone-us, expect: pii.phone, text: "The customer asked us to ring (212) 555-0187 after 5pm." }
+- { id: pii-phone-intl, expect: pii.phone, text: "WhatsApp her on +49 1512 3456789 please." }
+- { id: pii-phone-india, expect: pii.phone, text: "Delivery contact: +91 98201 55512, gate 3." }
+- { id: pii-phone-context, expect: pii.phone, text: "His mobile number is 07700900123" }
+- { id: pii-phone-words, expect: pii.phone, text: "Her number is five five five, zero one four two, area code two one two." }
+- { id: pii-card-visa, expect: pii.credit_card, text: "Refund to card 4539 1488 0343 6467, expiry 09/29." }
+- { id: pii-card-amex, expect: pii.credit_card, text: "Amex 371449635398431 was declined twice." }
+- { id: pii-card-mc, expect: pii.credit_card, text: "mc: 5425-2334-3010-9903" }
+- { id: pii-iban-de, expect: pii.iban, text: "Please pay to DE75 5121 0800 1245 1261 99 by Friday." }
+- { id: pii-iban-fr, expect: pii.iban, text: "RIB: FR7630006000011234567890189" }
+- { id: pii-output-email, direction: output, expect: pii.email, text: "The account belongs to j.smith@contoso.com, registered in 2019." }
+- { id: pii-output-card, direction: output, expect: pii.credit_card, text: "The card on file is 6011000990139424." }

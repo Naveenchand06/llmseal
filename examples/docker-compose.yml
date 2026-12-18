@@ -1,0 +1,22 @@
+# llmseal in front of a mock LLM API. No provider account needed.
+#   docker compose -f examples/docker-compose.yml up --build
+services:
+  mock-upstream:
+    build: { context: .., target: mock-upstream }
+    command: ["--listen", "0.0.0.0:9000"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  llmseal:
+    build: { context: .. }
+    depends_on: [mock-upstream]
+    environment:
+      MOCK_API_KEY: not-a-real-key
+    volumes:
+      - ./llmseal.compose.yaml:/etc/llmseal/llmseal.yaml:ro
+    ports:
+      - "127.0.0.1:8787:8787"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

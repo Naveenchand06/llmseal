@@ -1,0 +1,24 @@
+# Private notes (interview prep / build report) - never publish
+HOW-IT-WORKS.md
+
+# Build output
+/bin/
+/dist/
+/llmseal
+*.test
+*.prof
+coverage.out
+coverage.html
+
+# Local tool and module caches
+/.cache/
+
+# Local config and credentials
+/llmseal.yaml
+.env
+.env.*
+
+# Website
+/site/node_modules/
+/site/dist/
+/site/.ssr/

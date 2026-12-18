@@ -1,0 +1,74 @@
+# llmseal configuration. Reference: README.md, section "Configuration".
+# Unknown or misspelled settings are rejected at startup.
+version: 1
+
+server:
+  # Loopback only by default. If you listen on other interfaces, put a TLS
+  # proxy in front: llmseal itself speaks plain HTTP.
+  listen: 127.0.0.1:8787
+  max_body_bytes: 2097152       # 2 MiB per request
+  max_response_bytes: 8388608   # 8 MiB per non-streaming response
+  max_concurrent_requests: 128
+  read_timeout: 15s
+  request_timeout: 2m           # non-streaming, including the model's time
+  stream_timeout: 10m           # whole stream
+  stream_idle_timeout: 1m       # gap between two stream events
+  shutdown_timeout: 20s
+  metrics_auth: false           # true: /metrics needs the admin token
+
+admin:
+  # SHA-256 of the admin token for /ui and /api. Remove it to disable the UI.
+  token_hash: "{{ADMIN_TOKEN_HASH}}"
+  max_findings: 1000            # size of the in-memory findings buffer
+
+# The first upstream whose "models" matches gets the request. Real provider
+# keys are read from environment variables and never leave llmseal.
+upstreams:
+  - name: openai
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    models: ["gpt-*", "o1*", "o3*", "o4*", "chatgpt-*"]
+  # - name: vllm
+  #   base_url: http://127.0.0.1:8000/v1
+  #   models: ["*"]
+
+# Create more keys with: llmseal keygen <tenant>
+tenants:
+  - name: default
+    key_hashes:
+      - "{{GATEWAY_KEY_HASH}}"
+    allowed_models: ["gpt-*"]
+    rate_limit:
+      requests_per_minute: 60   # 0 = unlimited
+      burst: 10
+    daily_token_budget: 500000  # 0 = unlimited; resets at 00:00 UTC
+
+detection:
+  injection_threshold: 50       # 1-100, lower = stricter
+  entropy_threshold: 4.3        # bits per character, lower = stricter
+  stream_window: 256            # characters held back while streaming
+  custom_pii: []
+  #  - name: us_ssn
+  #    pattern: '\b[0-9]{3}-[0-9]{2}-[0-9]{4}\b'
+  #    severity: high
+  deny_rules: []
+  #  - name: codename
+  #    keywords: ["Project Falcon"]
+  #    severity: high
+  canaries: []
+  #  - name: support-bot
+  #    value: "CNRY-replace-with-a-random-string"
+
+policy:
+  # enforce: apply the actions. monitor: only log what would have happened.
+  mode: enforce
+  # Actions: allow (ignore), log, redact, block.
+  # The most specific rule wins: "secret.jwt" over "secret" over "default".
+  default: { input: log, output: log }
+  rules:
+    - { match: secret,              input: block,  output: redact }
+    - { match: secret.high_entropy, input: redact, output: redact }
+    - { match: pii,                 input: redact, output: redact }
+    - { match: injection,           input: block,  output: allow }
+    - { match: canary,              input: allow,  output: block }
+    - { match: deny,                input: block,  output: block }

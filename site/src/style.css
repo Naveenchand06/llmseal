@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/jetbrains-mono';
+
+@custom-variant dark {
+  &:where([data-theme='dark'] *) { @slot; }
+  @media (prefers-color-scheme: dark) { &:where(:root:not([data-theme='light']) *) { @slot; } }
+}
+
+/* Same colour family as naveenops.com. */
+@theme inline {
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-pass: var(--pass);
+  --color-redact: var(--redact);
+  --color-block: var(--block);
+  --color-model: var(--model);
+}
+
+:root {
+  color-scheme: light;
+  --ink: #f4f1ea; --panel: #fbf9f5; --well: #ebe7de; --line: #d3cdc0;
+  --text: #141418; --muted: #55555e;
+  --pass: #0a7655; --redact: #845800; --block: #b5320c; --model: #5a45cf;
+  --glow-1: #b9aef5; --glow-2: #ffc9a3; --glow-3: #a9dcd0; --glow-opacity: .5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --ink: #0e0710; --panel: #170c18; --well: #211322; --line: #3a2438;
+    --text: #f5ebe6; --muted: #b5a6ae;
+    --pass: #5ef0b4; --redact: #ffb347; --block: #ff7d8f; --model: #c08cff;
+    --glow-1: #7a3cff; --glow-2: #ff5e7e; --glow-3: #ff9a3d; --glow-opacity: .26;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #0e0710; --panel: #170c18; --well: #211322; --line: #3a2438;
+  --text: #f5ebe6; --muted: #b5a6ae;
+  --pass: #5ef0b4; --redact: #ffb347; --block: #ff7d8f; --model: #c08cff;
+  --glow-1: #7a3cff; --glow-2: #ff5e7e; --glow-3: #ff9a3d; --glow-opacity: .26;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { @apply bg-ink text-text font-sans antialiased; font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  h2 { @apply text-3xl sm:text-[2.6rem] font-semibold tracking-tight; line-height: 1.1; }
+  h3 { @apply text-lg font-semibold; }
+  :focus-visible { outline: 2px solid var(--model); outline-offset: 3px; }
+  button { cursor: pointer; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .lead { @apply mt-4 max-w-2xl text-muted text-lg; }
+  .card { @apply rounded-2xl border border-line bg-panel; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full border border-line px-5 py-2.5 font-medium transition-colors hover:border-text; }
+  .btn-main { @apply border-transparent bg-text text-ink hover:bg-text/85; }
+  .link { @apply underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-model; }
+
+  /* Glow behind the hero. Radial gradients are cheaper than blurred layers. */
+  .aurora { position: absolute; inset: 0 0 auto; height: 60rem; opacity: var(--glow-opacity); pointer-events: none;
+    background:
+      radial-gradient(38rem 26rem at 12% 8%, var(--glow-1), transparent 70%),
+      radial-gradient(34rem 26rem at 92% 22%, var(--glow-2), transparent 70%),
+      radial-gradient(40rem 22rem at 50% 78%, var(--glow-3), transparent 70%);
+    mask-image: linear-gradient(#000 55%, transparent); }
+  .aurora-end { top: auto; bottom: 0; height: 34rem; transform: scaleY(-1); }
+
+  /* The gateway is the only element with a gradient border. */
+  .gate { border: 2px solid transparent;
+    background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, #ff5e7e, #ff9a3d 35%, #8a5cf0) border-box; }
+
+  .gate-end { background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(225deg, #8a5cf0, #ff9a3d 65%, #ff5e7e) border-box; }
+
+  .hit { border-radius: .25rem; padding: .05em .2em; color: var(--block); background: color-mix(in srgb, var(--block) 13%, transparent); }
+  .seal { display: inline-block; border-radius: .3rem; padding: 0 .4em; font-size: .92em; color: var(--ink); background: var(--redact); }
+}
+
+/* Connections of the flow diagram. */
+.wire { --c: var(--line); position: relative; color: var(--c); }
+.wire.on { --c: var(--pass); }
+.wire.stop { --c: var(--block); }
+.wire::before { content: ''; position: absolute; background: var(--c); transition: background .25s; }
+.wire::after { content: ''; position: absolute; width: .6rem; height: .6rem; border-radius: 50%; background: var(--c); opacity: 0; }
+.wire::before { left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; }
+.wire::after { left: calc(50% - .3rem); top: 0; }
+.wire.live::after { opacity: 1; animation: travel-y .42s ease-in-out infinite; }
+.wire svg { position: absolute; left: calc(50% - .5rem); bottom: -.3rem; width: 1rem; height: 1rem; }
+@keyframes travel-y { from { top: 0; } to { top: calc(100% - .6rem); } }
+@keyframes travel-x { from { left: 0; } to { left: calc(100% - .6rem); } }
+
+@media (min-width: 64rem) {
+  .wire::before { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 2px; margin: -1px 0 0; }
+  .wire::after { left: 0; top: calc(50% - .3rem); }
+  .wire.live::after { animation-name: travel-x; }
+  .wire svg { left: auto; right: -.3rem; bottom: auto; top: calc(50% - .5rem); transform: rotate(-90deg); }
+  .wire.back { transform: scaleX(-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wire.live::after { animation: none; }
+}

@@ -1,0 +1,54 @@
+# Run by .github/workflows/release.yml. Try it without publishing: make snapshot
+version: 2
+project_name: llmseal
+before:
+  hooks:
+    - go mod verify
+builds:
+  - main: ./cmd/llmseal
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X github.com/naveenchand06/llmseal/internal/cli.Version=v{{ .Version }}"]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [README.md, LICENSE*, SECURITY.md, examples/llmseal.yaml]
+checksum:
+  name_template: checksums.txt
+changelog:
+  use: git
+  groups:
+    - { title: Features, regexp: '^feat', order: 0 }
+    - { title: Fixes, regexp: '^fix', order: 1 }
+    - { title: Other, order: 9 }
+release:
+  github: { owner: naveenchand06, name: llmseal }
+  prerelease: auto
+homebrew_casks:
+  - repository:
+      owner: Naveenchand06
+      name: homebrew-tap
+      branch: main
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    homepage: https://llmseal.naveenops.com
+    description: Self-hosted security gateway for LLM APIs
+    commit_author: { name: goreleaserbot, email: bot@goreleaser.com }
+    commit_msg_template: "llmseal {{ .Tag }}"
+    skip_upload: auto # pre-releases do not go to Homebrew
+    # The binary is not notarized. Without this, macOS blocks the first start.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/llmseal"]
+          end
+dockers_v2:
+  - images: [ghcr.io/naveenchand06/llmseal]
+    tags: ["v{{ .Version }}", "{{ if not .Prerelease }}latest{{ end }}"]
+    dockerfile: Dockerfile.goreleaser
+    platforms: [linux/amd64, linux/arm64]

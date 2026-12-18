@@ -1,0 +1,8 @@
+.git
+.cache
+bin
+dist
+HOW-IT-WORKS.md
+llmseal.yaml
+.env*
+site

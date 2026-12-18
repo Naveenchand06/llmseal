@@ -1,0 +1,44 @@
+# Demo config for docker-compose.yml: like llmseal.yaml, with container addresses. The demo keys are public, so use it only
+# on your own machine. For real use, start with: llmseal init
+#
+#   gateway key  lseal_demo_0000000000000000000000000000000000000DEMOkey
+#   admin token  lsealadmin_0000000000000000000000000000000000000DEMOadm
+version: 1
+
+server:
+  listen: 0.0.0.0:8787   # published on 127.0.0.1 only, see docker-compose.yml
+
+admin:
+  token_hash: "sha256:ba71b8f14aeb3b99a85a6fa4fb6a3db72ae3afaed46a0153adb2b945a53f621f"
+
+upstreams:
+  - name: mock
+    base_url: http://mock-upstream:9000/v1
+    api_key_env: MOCK_API_KEY
+    models: ["mock-*"]
+
+tenants:
+  - name: demo
+    key_hashes: ["sha256:94de8c1d2cd910b2d93d360d61de1f5e1374dc8eda8f3c309b465f0f345630c0"]
+    allowed_models: ["mock-*"]
+    rate_limit: { requests_per_minute: 60, burst: 20 }
+    daily_token_budget: 20000
+
+detection:
+  custom_pii:
+    - { name: employee_id, pattern: '\bEMP-[0-9]{6}\b', severity: medium }
+  deny_rules:
+    - { name: codename, keywords: ["Project Falcon"], severity: high }
+  canaries:
+    - { name: support-bot, value: "CNRY-7f3a-91bd-20ce" }
+
+policy:
+  mode: enforce
+  default: { input: log, output: log }
+  rules:
+    - { match: secret,              input: block,  output: redact }
+    - { match: secret.high_entropy, input: redact, output: redact }
+    - { match: pii,                 input: redact, output: redact }
+    - { match: injection,           input: block,  output: allow }
+    - { match: canary,              input: allow,  output: block }
+    - { match: deny,                input: block,  output: block }
