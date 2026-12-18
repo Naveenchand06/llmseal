@@ -1,6 +1,15 @@
-# llmseal
+<p align="center">
+  <img src="assets/logo.svg" alt="llmseal logo" width="96" height="96">
+</p>
 
-A self-hosted security gateway for LLM APIs. One Go binary between your applications and any OpenAI-compatible API.
+<h1 align="center">llmseal</h1>
+
+<p align="center">
+  <strong>Check every prompt before it leaves.</strong><br>
+  A self-hosted security gateway for LLM APIs.
+</p>
+
+One Go binary between your applications and any OpenAI-compatible API.
 
 Applications change one setting:
 
